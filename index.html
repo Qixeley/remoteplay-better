@@ -3,124 +3,270 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>RemotePlay Better — Reliable Android Mirror</title>
+<title>RemotePlay</title>
 <style>
 :root {
-  --bg: #0a0b10;
-  --panel: #12141c;
-  --panel2: #1a1d28;
-  --line: #2a2e3d;
-  --tx: #e8eaf2;
-  --mut: #8b90a4;
-  --ac: #6d7cff;
-  --ac2: #9b6dff;
-  --ok: #3fd98a;
-  --warn: #f5b942;
-  --bad: #f05b5b;
+  --bg: #07080c;
+  --surface: #0e1016;
+  --surface2: #161922;
+  --line: #222632;
+  --text: #f0f2f8;
+  --muted: #7a8094;
+  --accent: #7c8aff;
+  --ok: #3ee08a;
+  --warn: #f5c451;
+  --bad: #f06b6b;
 }
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; background: var(--bg); color: var(--tx); font: 15px/1.5 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
-button, input, select { font: inherit; color: inherit; }
-button { cursor: pointer; border: 1px solid var(--line); background: var(--panel2); border-radius: 10px; padding: 8px 14px; transition: .15s; }
-button:hover { background: #242836; }
-button.primary { background: linear-gradient(135deg, var(--ac), var(--ac2)); border: 0; font-weight: 600; }
-button.danger { background: #3a1820; border-color: #6b2631; color: #ff9aa0; }
-.screen { display: none; min-height: 100%; }
-.screen.active { display: block; }
-.hero { max-width: 560px; margin: 40px auto; padding: 24px; text-align: center; }
-h1 { font-size: clamp(28px, 4vw, 40px); margin: 0 0 8px; letter-spacing: -.03em; }
-.sub { color: var(--mut); margin-bottom: 28px; }
-.card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 20px; margin-bottom: 16px; }
-.codeboxes { display: flex; gap: 8px; justify-content: center; margin: 12px 0 18px; }
-.codeboxes input { width: 48px; height: 60px; text-align: center; font-size: 28px; font-weight: 600; background: var(--panel2); border: 1px solid var(--line); border-radius: 12px; outline: none; }
-.codeboxes input:focus { border-color: var(--ac); }
-.row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
-.status { min-height: 24px; margin-top: 12px; color: var(--mut); font-size: 14px; }
-.status.ok { color: var(--ok); }
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font: 14px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+button, input, select { font: inherit; color: inherit; background: none; border: none; }
+button { cursor: pointer; }
+.pair {
+  min-height: 100%;
+  display: grid;
+  place-items: center;
+  padding: 32px 20px;
+}
+.pair-card {
+  width: min(420px, 100%);
+  text-align: center;
+}
+.logo {
+  font-size: 32px;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  margin: 0 0 6px;
+}
+.logo span { color: var(--accent); }
+.subtitle {
+  color: var(--muted);
+  margin: 0 0 32px;
+  font-size: 14px;
+}
+.code-row {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin-bottom: 24px;
+}
+.code-row input {
+  width: 46px;
+  height: 56px;
+  text-align: center;
+  font-size: 24px;
+  font-weight: 600;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  outline: none;
+  transition: border-color .15s;
+}
+.code-row input:focus { border-color: var(--accent); }
+.actions {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+.btn {
+  padding: 10px 18px;
+  border-radius: 10px;
+  background: var(--surface2);
+  border: 1px solid var(--line);
+  transition: background .15s;
+}
+.btn:hover { background: #1c202c; }
+.btn.primary {
+  background: var(--accent);
+  border-color: transparent;
+  color: #fff;
+  font-weight: 600;
+}
+.btn.primary:hover { background: #6b7cff; }
+.status {
+  margin-top: 16px;
+  min-height: 20px;
+  font-size: 13px;
+  color: var(--muted);
+}
 .status.err { color: var(--bad); }
-.status.warn { color: var(--warn); }
-.stage { position: fixed; inset: 0; background: #000; display: none; grid-template-rows: auto 1fr auto; }
+.status.ok { color: var(--ok); }
+.stage {
+  position: fixed;
+  inset: 0;
+  display: none;
+  grid-template-rows: 44px 1fr 56px;
+  background: #000;
+}
 .stage.active { display: grid; }
-.topbar { display: flex; align-items: center; gap: 12px; padding: 8px 12px; background: #0c0d12; border-bottom: 1px solid var(--line); font-size: 13px; }
-.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--mut); }
+.top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+}
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--muted);
+  flex-shrink: 0;
+}
 .dot.ok { background: var(--ok); }
 .dot.warn { background: var(--warn); }
 .dot.bad { background: var(--bad); }
-.metrics { margin-left: auto; display: flex; gap: 14px; color: var(--mut); }
-.view { position: relative; min-height: 0; display: grid; place-items: center; background: #000; }
-#video { max-width: 100%; max-height: 100%; object-fit: contain; background: #000; cursor: crosshair; }
-.connecting { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: #0a0b10ee; }
-.spinner { width: 36px; height: 36px; border-radius: 50%; border: 3px solid var(--line); border-top-color: var(--ac); animation: spin 1s linear infinite; }
+.device { font-weight: 500; }
+.metrics {
+  margin-left: auto;
+  display: flex;
+  gap: 16px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.view {
+  position: relative;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  background: #000;
+}
+#video {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  background: #000;
+  cursor: crosshair;
+}
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: rgba(7,8,12,.92);
+  font-size: 14px;
+  color: var(--muted);
+}
+.spinner {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+  border-top-color: var(--accent);
+  animation: spin .8s linear infinite;
+}
 @keyframes spin { to { transform: rotate(360deg); } }
-.nav { display: flex; justify-content: space-around; align-items: center; padding: 6px 8px 10px; background: #0c0d12; border-top: 1px solid var(--line); }
-.nav button { display: flex; flex-direction: column; align-items: center; gap: 2px; background: transparent; border: 0; padding: 6px 10px; font-size: 11px; color: var(--mut); }
-.nav button:hover { color: var(--tx); }
-.nav img { width: 24px; height: 24px; filter: invert(1) opacity(.85); }
-.nav button.on { color: var(--ac); }
-.nav button.on img { filter: invert(1) sepia(1) saturate(5) hue-rotate(200deg); }
-.toolbar { display: flex; gap: 6px; padding: 6px 10px; background: #10121a; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
-.toolbar button { padding: 6px 10px; font-size: 13px; }
-.toolbar button.on { background: var(--ac); border-color: var(--ac); }
+.nav {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+}
+.nav button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 6px 12px;
+  font-size: 10px;
+  color: var(--muted);
+  transition: color .15s;
+}
+.nav button:hover { color: var(--text); }
+.nav img {
+  width: 22px;
+  height: 22px;
+  filter: invert(1) opacity(.7);
+}
+.nav button:hover img { opacity: 1; }
+.tools {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  gap: 6px;
+  z-index: 2;
+}
+.tools button, .tools select {
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: rgba(14,16,22,.8);
+  border: 1px solid var(--line);
+  color: var(--text);
+  font-size: 12px;
+  backdrop-filter: blur(8px);
+}
+.tools button.on { background: var(--accent); border-color: var(--accent); }
+.tools .danger { color: var(--bad); }
 </style>
 </head>
 <body>
-<div id="pairScreen" class="screen active">
-  <div class="hero">
-    <h1>RemotePlay <span style="background:linear-gradient(90deg,#8e9bff,#c08bff);-webkit-background-clip:text;background-clip:text;color:transparent">Better</span></h1>
-    <p class="sub">Reliable Android mirror & control. Enter the 6-digit code from the phone app.</p>
-    <div class="card">
-      <div class="codeboxes" id="codeBoxes">
-        <input maxlength="1" inputmode="numeric">
-        <input maxlength="1" inputmode="numeric">
-        <input maxlength="1" inputmode="numeric">
-        <input maxlength="1" inputmode="numeric">
-        <input maxlength="1" inputmode="numeric">
-        <input maxlength="1" inputmode="numeric">
-      </div>
-      <div class="row">
-        <button class="primary" id="btnConnect">Connect</button>
-        <button id="btnLan">LAN Direct</button>
-      </div>
-      <div class="status" id="pairStatus"></div>
+<div id="pairScreen" class="pair">
+  <div class="pair-card">
+    <h1 class="logo">Remote<span>Play</span></h1>
+    <p class="subtitle">Enter the code from your phone</p>
+    <div class="code-row" id="codeBoxes">
+      <input maxlength="1" inputmode="numeric" autofocus>
+      <input maxlength="1" inputmode="numeric">
+      <input maxlength="1" inputmode="numeric">
+      <input maxlength="1" inputmode="numeric">
+      <input maxlength="1" inputmode="numeric">
+      <input maxlength="1" inputmode="numeric">
     </div>
+    <div class="actions">
+      <button class="btn primary" id="btnConnect">Connect</button>
+      <button class="btn" id="btnLan">LAN</button>
+    </div>
+    <div class="status" id="pairStatus"></div>
   </div>
 </div>
 <div id="stage" class="stage">
-  <div class="topbar">
+  <div class="top">
     <div class="dot" id="statusDot"></div>
-    <span id="deviceName">Connecting…</span>
+    <span class="device" id="deviceName">Connecting</span>
     <div class="metrics">
-      <span id="mLatency">— ms</span>
-      <span id="mBitrate">— kbps</span>
-      <span id="mBattery">—%</span>
+      <span id="mBitrate">—</span>
+      <span id="mBattery">—</span>
     </div>
   </div>
-  <div class="toolbar">
-    <button id="bAudio" title="Audio">🔊</button>
-    <button id="bBlack" title="Blackout">⬛</button>
-    <button id="bRot" title="Rotate">↻</button>
-    <button id="bFull" title="Fullscreen">⛶</button>
-    <select id="quality">
-      <option value="quality">Quality</option>
-      <option value="balanced" selected>Balanced</option>
-      <option value="performance">Performance</option>
-      <option value="gaming">Gaming</option>
-    </select>
-    <button class="danger" id="bDisconnect">Disconnect</button>
-  </div>
-  <div class="view" id="view">
+  <div class="view">
     <video id="video" autoplay playsinline muted></video>
-    <div class="connecting" id="connecting">
+    <div class="overlay" id="connecting">
       <div class="spinner"></div>
-      <div id="connectMsg">Connecting…</div>
+      <div id="connectMsg">Waiting for phone</div>
+    </div>
+    <div class="tools">
+      <button id="bAudio" title="Audio">Audio</button>
+      <button id="bBlack" title="Blackout">Black</button>
+      <button id="bRot" title="Rotate">Rotate</button>
+      <button id="bFull" title="Fullscreen">Full</button>
+      <select id="quality">
+        <option value="quality">Quality</option>
+        <option value="balanced" selected>Balanced</option>
+        <option value="performance">Perf</option>
+        <option value="gaming">Gaming</option>
+      </select>
+      <button class="danger" id="bDisconnect">Exit</button>
     </div>
   </div>
   <div class="nav">
-    <button id="navBack" title="Back"><img src="icons/back.svg" alt="Back"><span>Back</span></button>
-    <button id="navHome" title="Home"><img src="icons/home.svg" alt="Home"><span>Home</span></button>
-    <button id="navRecents" title="Recents"><img src="icons/recents.svg" alt="Recents"><span>Recents</span></button>
-    <button id="navKeyboard" title="Keyboard"><img src="icons/keyboard.svg" alt="Keyboard"><span>Keyboard</span></button>
-    <button id="navSettings" title="Settings"><img src="icons/settings.svg" alt="Settings"><span>Settings</span></button>
+    <button id="navBack" title="Back"><img src="icons/back.svg" alt=""><span>Back</span></button>
+    <button id="navHome" title="Home"><img src="icons/home.svg" alt=""><span>Home</span></button>
+    <button id="navRecents" title="Recents"><img src="icons/recents.svg" alt=""><span>Recents</span></button>
+    <button id="navKeyboard" title="Keyboard"><img src="icons/keyboard.svg" alt=""><span>Keys</span></button>
   </div>
 </div>
 <script>
@@ -137,42 +283,44 @@ let inputDc = null;
 let code = '';
 let reconnectTimer = null;
 let reconnectAttempts = 0;
-let lastStats = {};
-let browserId = localStorage.getItem('rp_bid') || (Math.random().toString(16).slice(2, 18));
+let browserId = localStorage.getItem('rp_bid') || Math.random().toString(16).slice(2, 18);
 localStorage.setItem('rp_bid', browserId);
 const boxes = [...$('codeBoxes').querySelectorAll('input')];
 boxes.forEach((box, i) => {
   box.addEventListener('input', () => {
-    if (box.value && i < 5) boxes[i+1].focus();
+    if (box.value && i < 5) boxes[i + 1].focus();
     code = boxes.map(b => b.value).join('');
   });
   box.addEventListener('keydown', e => {
-    if (e.key === 'Backspace' && !box.value && i > 0) boxes[i-1].focus();
+    if (e.key === 'Backspace' && !box.value && i > 0) boxes[i - 1].focus();
   });
 });
-function setStatus(msg, type='') {
+function setStatus(msg, type = '') {
   pairStatus.textContent = msg;
   pairStatus.className = 'status ' + type;
 }
 function showStage() {
-  pairScreen.classList.remove('active');
+  pairScreen.style.display = 'none';
   stage.classList.add('active');
 }
 function showPair() {
   stage.classList.remove('active');
-  pairScreen.classList.add('active');
+  pairScreen.style.display = 'grid';
   if (pc) { pc.close(); pc = null; }
   if (reconnectTimer) clearTimeout(reconnectTimer);
   reconnectAttempts = 0;
 }
 async function publish(topic, msg) {
   try {
-    await fetch(`https://ntfy.sh/${topic}`, { method: 'POST', body: JSON.stringify(msg) });
-  } catch (e) { console.warn('publish failed', e); }
+    await fetch(`https://ntfy.sh/${topic}`, {
+      method: 'POST',
+      body: JSON.stringify(msg)
+    });
+  } catch (e) {}
 }
 function startSignaling(code) {
   const topic = `rplay-${code}`;
-  const since = Math.floor(Date.now()/1000) - 5;
+  const since = Math.floor(Date.now() / 1000) - 5;
   let ws, es, poll;
   function handleMessage(data) {
     try {
@@ -180,7 +328,7 @@ function startSignaling(code) {
       if (m.from === 'web') return;
       if (m.type === 'offer') handleOffer(m.sdp);
       if (m.type === 'ice') handleIce(m.candidate);
-      if (m.type === 'bye') handleBye();
+      if (m.type === 'bye') scheduleReconnect();
     } catch {}
   }
   try {
@@ -189,13 +337,13 @@ function startSignaling(code) {
       const d = JSON.parse(e.data);
       if (d.event === 'message') handleMessage(d);
     };
-    ws.onerror = () => { tryEventSource(); };
+    ws.onerror = () => tryEventSource();
   } catch { tryEventSource(); }
   function tryEventSource() {
     try {
       es = new EventSource(`https://ntfy.sh/${topic}/sse?since=${since}`);
       es.onmessage = e => handleMessage(JSON.parse(e.data));
-      es.onerror = () => { startPoll(); };
+      es.onerror = () => startPoll();
     } catch { startPoll(); }
   }
   function startPoll() {
@@ -203,7 +351,7 @@ function startSignaling(code) {
       try {
         const r = await fetch(`https://ntfy.sh/${topic}/json?poll=1&since=${since}`);
         const text = await r.text();
-        text.split('\n').forEach(line => { if (line) handleMessage(JSON.parse(line)); });
+        text.split('\n').forEach(line => line && handleMessage(JSON.parse(line)));
       } catch {}
     }, 1200);
   }
@@ -212,18 +360,19 @@ function startSignaling(code) {
   const pairInt = setInterval(() => publish(topic, pair), 4000);
   return { stop() { clearInterval(pairInt); ws?.close(); es?.close(); clearInterval(poll); } };
 }
-let signaling = null;
 async function connect(code) {
-  setStatus('Pairing…', '');
+  setStatus('');
   showStage();
-  connectMsg.textContent = 'Waiting for phone…';
+  connectMsg.textContent = 'Waiting for phone';
   statusDot.className = 'dot warn';
-  deviceName.textContent = 'Pairing…';
-  signaling = startSignaling(code);
-  pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
+  deviceName.textContent = 'Pairing';
+  startSignaling(code);
+  pc = new RTCPeerConnection({
+    iceServers: [{ urls: 'stun:stun.l.google.com:19302' }]
+  });
   pc.ontrack = e => {
     if (e.streams[0]) video.srcObject = e.streams[0];
-    connectMsg.parentElement.style.display = 'none';
+    $('connecting').style.display = 'none';
     statusDot.className = 'dot ok';
     deviceName.textContent = 'Connected';
     reconnectAttempts = 0;
@@ -232,11 +381,13 @@ async function connect(code) {
     if (e.channel.label === 'input') {
       inputDc = e.channel;
       inputDc.onmessage = onData;
-      inputDc.onopen = () => { send({ t: 'quality', preset: $('quality').value, fps: 60, width: 1080 }); };
+      inputDc.onopen = () => send({ t: 'quality', preset: $('quality').value, fps: 60, width: 1080 });
     }
   };
   pc.onicecandidate = e => {
-    if (e.candidate) publish(`rplay-${code}`, { from: 'web', type: 'ice', candidate: e.candidate.toJSON() });
+    if (e.candidate) {
+      publish(`rplay-${code}`, { from: 'web', type: 'ice', candidate: e.candidate.toJSON() });
+    }
   };
   pc.onconnectionstatechange = () => {
     const s = pc.connectionState;
@@ -255,22 +406,21 @@ async function handleOffer(sdp) {
   const answer = await pc.createAnswer();
   await pc.setLocalDescription(answer);
   publish(`rplay-${code}`, { from: 'web', type: 'answer', sdp: answer.sdp });
-  connectMsg.textContent = 'Connecting media…';
+  connectMsg.textContent = 'Connecting';
 }
 function handleIce(cand) {
   if (pc && cand) pc.addIceCandidate(cand).catch(() => {});
 }
-function handleBye() { scheduleReconnect(); }
 function scheduleReconnect() {
   if (reconnectAttempts > 8) {
-    connectMsg.textContent = 'Connection lost. Reconnect manually.';
-    connectMsg.parentElement.style.display = 'flex';
+    connectMsg.textContent = 'Connection lost';
+    $('connecting').style.display = 'flex';
     return;
   }
   const delay = Math.min(1000 * Math.pow(1.6, reconnectAttempts), 15000);
   reconnectAttempts++;
-  connectMsg.textContent = `Reconnecting… (${reconnectAttempts})`;
-  connectMsg.parentElement.style.display = 'flex';
+  connectMsg.textContent = `Reconnecting (${reconnectAttempts})`;
+  $('connecting').style.display = 'flex';
   statusDot.className = 'dot warn';
   reconnectTimer = setTimeout(() => connect(code), delay);
 }
@@ -282,7 +432,6 @@ function onData(e) {
     const m = JSON.parse(e.data);
     if (m.t === 'hello') deviceName.textContent = m.name || 'Phone';
     if (m.t === 'stats') {
-      lastStats = m;
       $('mBitrate').textContent = Math.round(m.bitrate || 0) + ' kbps';
       $('mBattery').textContent = (m.battery ?? '—') + '%';
       if (m.tempC >= 42) statusDot.className = 'dot warn';
@@ -325,21 +474,26 @@ $('navBack').onclick = () => send({ t: 'key', a: 'down', code: 'BrowserBack', ke
 $('navHome').onclick = () => send({ t: 'key', a: 'down', code: 'BrowserHome', key: 'Home' });
 $('navRecents').onclick = () => send({ t: 'key', a: 'down', code: 'ContextMenu', key: 'Recents' });
 $('navKeyboard').onclick = () => video.focus();
-$('navSettings').onclick = () => alert('Settings panel coming — quality and connection options are in the toolbar for now.');
-$('bAudio').onclick = e => { e.target.classList.toggle('on'); send({ t: 'audio', on: e.target.classList.contains('on') }); };
-$('bBlack').onclick = e => { e.target.classList.toggle('on'); send({ t: 'blackout', on: e.target.classList.contains('on') }); };
+$('bAudio').onclick = e => {
+  e.target.classList.toggle('on');
+  send({ t: 'audio', on: e.target.classList.contains('on') });
+};
+$('bBlack').onclick = e => {
+  e.target.classList.toggle('on');
+  send({ t: 'blackout', on: e.target.classList.contains('on') });
+};
 $('bRot').onclick = () => video.style.transform = video.style.transform ? '' : 'rotate(90deg)';
 $('bFull').onclick = () => document.documentElement.requestFullscreen?.();
-$('bDisconnect').onclick = () => { showPair(); setStatus('Disconnected'); };
+$('bDisconnect').onclick = () => { showPair(); setStatus(''); };
 $('quality').onchange = () => send({ t: 'quality', preset: $('quality').value, fps: 60, width: 1080 });
 $('btnConnect').onclick = () => {
   code = boxes.map(b => b.value).join('');
-  if (code.length !== 6) return setStatus('Enter 6-digit code', 'err');
+  if (code.length !== 6) return setStatus('Enter 6 digits', 'err');
   connect(code);
 };
 $('btnLan').onclick = () => {
-  const ip = prompt('Phone IP (LAN mode, port 8765):');
-  if (ip) alert('LAN WebSocket mode: implement wss://' + ip + ':8765 in next iteration. Use pairing code for now.');
+  const ip = prompt('Phone IP (port 8765)');
+  if (ip) alert('LAN mode coming. Use the pairing code for now.');
 };
 boxes[0].focus();
 </script>
