@@ -23,32 +23,34 @@ html, body {
   height: 100%;
   background: var(--bg);
   color: var(--text);
-  font: 14px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
-button, input, select { font: inherit; color: inherit; background: none; border: none; }
-button { cursor: pointer; }
+button, input, select, a { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: none; }
+a { text-decoration: none; }
 .pair {
   min-height: 100%;
-  display: grid;
-  place-items: center;
-  padding: 32px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 48px 20px 32px;
 }
 .pair-card {
   width: min(420px, 100%);
   text-align: center;
 }
 .logo {
-  font-size: 32px;
+  font-size: 36px;
   font-weight: 600;
-  letter-spacing: -0.04em;
-  margin: 0 0 6px;
+  letter-spacing: -0.045em;
+  margin: 0 0 8px;
 }
 .logo span { color: var(--accent); }
 .subtitle {
   color: var(--muted);
-  margin: 0 0 32px;
-  font-size: 14px;
+  margin: 0 0 36px;
+  font-size: 15px;
 }
 .code-row {
   display: flex;
@@ -73,6 +75,7 @@ button { cursor: pointer; }
   display: flex;
   gap: 8px;
   justify-content: center;
+  margin-bottom: 8px;
 }
 .btn {
   padding: 10px 18px;
@@ -80,6 +83,9 @@ button { cursor: pointer; }
   background: var(--surface2);
   border: 1px solid var(--line);
   transition: background .15s;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 .btn:hover { background: #1c202c; }
 .btn.primary {
@@ -90,13 +96,40 @@ button { cursor: pointer; }
 }
 .btn.primary:hover { background: #6b7cff; }
 .status {
-  margin-top: 16px;
+  margin-top: 12px;
   min-height: 20px;
   font-size: 13px;
   color: var(--muted);
 }
 .status.err { color: var(--bad); }
-.status.ok { color: var(--ok); }
+.donate {
+  margin-top: 48px;
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
+  text-align: center;
+  width: min(420px, 100%);
+}
+.donate h2 {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+  margin: 0 0 12px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.donate-row {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.donate .btn { font-size: 13px; }
+.footer {
+  margin-top: auto;
+  padding-top: 40px;
+  font-size: 12px;
+  color: var(--muted);
+}
 .stage {
   position: fixed;
   inset: 0;
@@ -185,12 +218,7 @@ button { cursor: pointer; }
   transition: color .15s;
 }
 .nav button:hover { color: var(--text); }
-.nav img {
-  width: 22px;
-  height: 22px;
-  filter: invert(1) opacity(.7);
-}
-.nav button:hover img { opacity: 1; }
+.nav svg { width: 22px; height: 22px; }
 .tools {
   position: absolute;
   top: 12px;
@@ -208,6 +236,9 @@ button { cursor: pointer; }
   color: var(--text);
   font-size: 12px;
   backdrop-filter: blur(8px);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
 }
 .tools button.on { background: var(--accent); border-color: var(--accent); }
 .tools .danger { color: var(--bad); }
@@ -217,7 +248,7 @@ button { cursor: pointer; }
 <div id="pairScreen" class="pair">
   <div class="pair-card">
     <h1 class="logo">Remote<span>Play</span></h1>
-    <p class="subtitle">Enter the code from your phone</p>
+    <p class="subtitle">Mirror and control your Android phone from the browser.</p>
     <div class="code-row" id="codeBoxes">
       <input maxlength="1" inputmode="numeric" autofocus>
       <input maxlength="1" inputmode="numeric">
@@ -232,6 +263,21 @@ button { cursor: pointer; }
     </div>
     <div class="status" id="pairStatus"></div>
   </div>
+  <div class="donate">
+    <h2>Support the project</h2>
+    <div class="donate-row">
+      <a class="btn" href="https://ko-fi.com" target="_blank" rel="noopener">
+        <i data-lucide="coffee"></i> Ko-fi
+      </a>
+      <a class="btn" href="https://buymeacoffee.com" target="_blank" rel="noopener">
+        <i data-lucide="heart"></i> Buy Me a Coffee
+      </a>
+      <a class="btn" href="https://github.com/sponsors/Qixeley" target="_blank" rel="noopener">
+        <i data-lucide="github"></i> GitHub
+      </a>
+    </div>
+  </div>
+  <div class="footer">Open source · Compatible with the RemotePlay Android app</div>
 </div>
 <div id="stage" class="stage">
   <div class="top">
@@ -249,27 +295,29 @@ button { cursor: pointer; }
       <div id="connectMsg">Waiting for phone</div>
     </div>
     <div class="tools">
-      <button id="bAudio" title="Audio">Audio</button>
-      <button id="bBlack" title="Blackout">Black</button>
-      <button id="bRot" title="Rotate">Rotate</button>
-      <button id="bFull" title="Fullscreen">Full</button>
+      <button id="bAudio" title="Audio"><i data-lucide="volume-2"></i></button>
+      <button id="bBlack" title="Blackout"><i data-lucide="moon"></i></button>
+      <button id="bRot" title="Rotate"><i data-lucide="rotate-cw"></i></button>
+      <button id="bFull" title="Fullscreen"><i data-lucide="maximize"></i></button>
       <select id="quality">
         <option value="quality">Quality</option>
         <option value="balanced" selected>Balanced</option>
         <option value="performance">Perf</option>
         <option value="gaming">Gaming</option>
       </select>
-      <button class="danger" id="bDisconnect">Exit</button>
+      <button class="danger" id="bDisconnect" title="Exit"><i data-lucide="x"></i></button>
     </div>
   </div>
   <div class="nav">
-    <button id="navBack" title="Back"><img src="icons/back.svg" alt=""><span>Back</span></button>
-    <button id="navHome" title="Home"><img src="icons/home.svg" alt=""><span>Home</span></button>
-    <button id="navRecents" title="Recents"><img src="icons/recents.svg" alt=""><span>Recents</span></button>
-    <button id="navKeyboard" title="Keyboard"><img src="icons/keyboard.svg" alt=""><span>Keys</span></button>
+    <button id="navBack" title="Back"><i data-lucide="arrow-left"></i><span>Back</span></button>
+    <button id="navHome" title="Home"><i data-lucide="house"></i><span>Home</span></button>
+    <button id="navRecents" title="Recents"><i data-lucide="square"></i><span>Recents</span></button>
+    <button id="navKeyboard" title="Keyboard"><i data-lucide="keyboard"></i><span>Keys</span></button>
   </div>
 </div>
+<script src="https://unpkg.com/lucide@0.460.0"></script>
 <script>
+lucide.createIcons();
 const $ = id => document.getElementById(id);
 const pairScreen = $('pairScreen');
 const stage = $('stage');
@@ -302,13 +350,15 @@ function setStatus(msg, type = '') {
 function showStage() {
   pairScreen.style.display = 'none';
   stage.classList.add('active');
+  lucide.createIcons();
 }
 function showPair() {
   stage.classList.remove('active');
-  pairScreen.style.display = 'grid';
+  pairScreen.style.display = 'flex';
   if (pc) { pc.close(); pc = null; }
   if (reconnectTimer) clearTimeout(reconnectTimer);
   reconnectAttempts = 0;
+  lucide.createIcons();
 }
 async function publish(topic, msg) {
   try {
@@ -475,12 +525,12 @@ $('navHome').onclick = () => send({ t: 'key', a: 'down', code: 'BrowserHome', ke
 $('navRecents').onclick = () => send({ t: 'key', a: 'down', code: 'ContextMenu', key: 'Recents' });
 $('navKeyboard').onclick = () => video.focus();
 $('bAudio').onclick = e => {
-  e.target.classList.toggle('on');
-  send({ t: 'audio', on: e.target.classList.contains('on') });
+  e.currentTarget.classList.toggle('on');
+  send({ t: 'audio', on: e.currentTarget.classList.contains('on') });
 };
 $('bBlack').onclick = e => {
-  e.target.classList.toggle('on');
-  send({ t: 'blackout', on: e.target.classList.contains('on') });
+  e.currentTarget.classList.toggle('on');
+  send({ t: 'blackout', on: e.currentTarget.classList.contains('on') });
 };
 $('bRot').onclick = () => video.style.transform = video.style.transform ? '' : 'rotate(90deg)';
 $('bFull').onclick = () => document.documentElement.requestFullscreen?.();
