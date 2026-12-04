@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>RemotePlay v2 — NEW</title>
+<title>RemotePlay v2</title>
 <meta name="theme-color" content="#07080c">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📱</text></svg>">
 <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
@@ -77,6 +77,16 @@ button { cursor: pointer; }
   border-bottom: 1px solid #7c8aff55;
 }
 .donate a:hover { border-bottom-color: var(--accent); }
+.version-badge {
+  background: linear-gradient(90deg, #3ee08a, #7c8aff);
+  color: #000;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 99px;
+  margin-left: 8px;
+  vertical-align: middle;
+}
 
 #stage { display: none; position: relative; height: 100%; background: #000; }
 #stage.active { display: block; }
@@ -119,8 +129,8 @@ button { cursor: pointer; }
 <body>
 
 <div id="pairScreen">
-  <h1 class="logo">Remote<span>Play</span> <span style="font-size:18px;opacity:0.7">v2</span></h1>
-  <p class="subtitle">v2 — Multi-touch + Lucide icons. Enter the 6-digit code.</p>
+  <h1 class="logo">Remote<span>Play</span><span class="version-badge">v2</span></h1>
+  <p class="subtitle">Low-latency Android screen mirroring & control. Clean, fast, reliable. (New multi-touch client)</p>
   
   <div class="code-boxes" id="codeBoxes">
     <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]">
