@@ -1,1 +1,446 @@
-PLACEHOLDER
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>RemotePlay</title>
+<meta name="theme-color" content="#07080c">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📱</text></svg>">
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<style>
+:root {
+  --bg: #07080c;
+  --surface: #11131a;
+  --surface2: #1a1d27;
+  --line: #2a2e3c;
+  --text: #f2f4fa;
+  --muted: #8a90a5;
+  --accent: #7c8aff;
+  --accent2: #a78bfa;
+  --ok: #3ee08a;
+  --warn: #fbbf24;
+  --bad: #f87171;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+button, input, select { font: inherit; color: inherit; background: none; border: none; outline: none; }
+button { cursor: pointer; }
+
+#pairScreen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 24px;
+  background: radial-gradient(ellipse at 70% 20%, #7c8aff22, transparent 60%),
+              radial-gradient(ellipse at 20% 80%, #a78bfa18, transparent 50%);
+}
+.logo {
+  font-size: 48px;
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  margin-bottom: 6px;
+}
+.logo span { background: linear-gradient(90deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.subtitle { color: var(--muted); margin-bottom: 36px; text-align: center; max-width: 380px; font-size: 15px; }
+.code-boxes { display: flex; gap: 10px; margin-bottom: 24px; }
+.code-boxes input {
+  width: 54px; height: 68px; text-align: center; font-size: 30px; font-weight: 650;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+  transition: border-color .15s, box-shadow .15s, transform .1s;
+}
+.code-boxes input:focus { border-color: var(--accent); box-shadow: 0 0 0 4px #7c8aff33; transform: translateY(-2px); }
+.btn-row { display: flex; gap: 10px; margin-bottom: 16px; }
+.btn {
+  padding: 13px 24px; border-radius: 12px; background: var(--surface2);
+  border: 1px solid var(--line); font-weight: 550; transition: all .15s;
+}
+.btn:hover { background: #222636; }
+.btn.primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); border: none; color: #fff; }
+.btn.primary:hover { filter: brightness(1.08); transform: translateY(-1px); }
+.status { color: var(--muted); font-size: 14px; min-height: 22px; text-align: center; }
+.status.err { color: var(--bad); }
+.status.ok { color: var(--ok); }
+.donate {
+  margin-top: 40px; text-align: center; color: var(--muted); font-size: 13px;
+}
+.donate a {
+  color: var(--accent); text-decoration: none; font-weight: 550;
+  border-bottom: 1px solid #7c8aff55;
+}
+.donate a:hover { border-bottom-color: var(--accent); }
+
+#stage { display: none; position: relative; height: 100%; background: #000; }
+#stage.active { display: block; }
+#video {
+  width: 100%; height: 100%; object-fit: contain; background: #000;
+  touch-action: none; cursor: crosshair;
+}
+.top-bar {
+  position: absolute; top: 0; left: 0; right: 0; height: 56px;
+  background: linear-gradient(#000c, transparent);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 16px; pointer-events: none; z-index: 10;
+}
+.top-bar > * { pointer-events: auto; }
+.dev-name { font-weight: 600; font-size: 15px; }
+.tools { display: flex; gap: 6px; }
+.tools button {
+  width: 38px; height: 38px; border-radius: 10px; background: #0008;
+  border: 1px solid #ffffff22; display: grid; place-items: center;
+  backdrop-filter: blur(10px); color: #ddd;
+}
+.tools button:hover, .tools button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.bottom-nav {
+  position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%);
+  display: flex; gap: 6px; background: #0e1016ee; border: 1px solid var(--line);
+  border-radius: 22px; padding: 8px; backdrop-filter: blur(16px); z-index: 10;
+}
+.bottom-nav button {
+  width: 50px; height: 46px; border-radius: 16px; display: grid; place-items: center;
+  color: var(--muted); transition: all .12s;
+}
+.bottom-nav button:hover { background: #ffffff15; color: var(--text); }
+#statusOverlay {
+  position: absolute; top: 68px; left: 50%; transform: translateX(-50%);
+  background: #000d; color: #fff; padding: 6px 16px; border-radius: 20px;
+  font-size: 13px; backdrop-filter: blur(10px); pointer-events: none; z-index: 10;
+}
+</style>
+</head>
+<body>
+
+<div id="pairScreen">
+  <h1 class="logo">Remote<span>Play</span></h1>
+  <p class="subtitle">Low-latency Android screen mirroring & control. Clean, fast, reliable.</p>
+  
+  <div class="code-boxes" id="codeBoxes">
+    <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]">
+    <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]">
+    <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]">
+    <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]">
+    <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]">
+    <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]">
+  </div>
+  
+  <div class="btn-row">
+    <button class="btn primary" id="btnConnect">Connect</button>
+    <button class="btn" id="btnPaste">Paste</button>
+  </div>
+  <div class="status" id="pairStatus">Enter the 6-digit code from the app</div>
+  
+  <div class="donate">
+    <i data-lucide="heart" style="width:14px;height:14px;vertical-align:-2px;margin-right:4px;color:var(--accent)"></i>
+    Support development → 
+    <a href="https://cash.app/$qyxeley" target="_blank" rel="noopener">
+      <i data-lucide="dollar-sign" style="width:14px;height:14px;vertical-align:-2px;margin-right:2px"></i>
+      Cash App $qyxeley
+    </a>
+  </div>
+</div>
+
+<div id="stage">
+  <video id="video" autoplay playsinline muted></video>
+  <div id="statusOverlay" hidden></div>
+  
+  <div class="top-bar">
+    <div class="dev-name" id="deviceName">Phone</div>
+    <div class="tools">
+      <button id="bAudio" title="Audio"><i data-lucide="volume-2"></i></button>
+      <button id="bBlack" title="Blackout"><i data-lucide="moon"></i></button>
+      <button id="bRot" title="Rotate"><i data-lucide="rotate-cw"></i></button>
+      <button id="bFull" title="Fullscreen"><i data-lucide="maximize"></i></button>
+      <button id="bDisconnect" title="Disconnect"><i data-lucide="x"></i></button>
+    </div>
+  </div>
+  
+  <div class="bottom-nav">
+    <button id="navBack" title="Back"><i data-lucide="arrow-left"></i></button>
+    <button id="navHome" title="Home"><i data-lucide="home"></i></button>
+    <button id="navRecents" title="Recents"><i data-lucide="square"></i></button>
+    <button id="navKeyboard" title="Keyboard"><i data-lucide="keyboard"></i></button>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const pairScreen = $('pairScreen');
+const stage = $('stage');
+const video = $('video');
+const pairStatus = $('pairStatus');
+const statusOverlay = $('statusOverlay');
+const boxes = [...document.querySelectorAll('#codeBoxes input')];
+
+let pc = null;
+let inputDc = null;
+let code = '';
+let es = null;
+let reconnectAttempts = 0;
+let browserId = localStorage.getItem('rp_bid') || Math.random().toString(16).slice(2, 18);
+localStorage.setItem('rp_bid', browserId);
+
+function setStatus(msg, type = '') {
+  pairStatus.textContent = msg;
+  pairStatus.className = 'status ' + type;
+  statusOverlay.hidden = !msg || stage.classList.contains('active') === false;
+  statusOverlay.textContent = msg;
+}
+
+function showStage() {
+  pairScreen.style.display = 'none';
+  stage.classList.add('active');
+  lucide.createIcons();
+  setStatus('');
+}
+
+function showPair() {
+  stage.classList.remove('active');
+  pairScreen.style.display = 'flex';
+  if (pc) { try { pc.close(); } catch {} pc = null; }
+  if (es) { try { es.close(); } catch {} es = null; }
+  video.srcObject = null;
+  setStatus('Enter the 6-digit code from the app');
+}
+
+async function publish(topic, msg) {
+  try {
+    await fetch(`https://ntfy.sh/${topic}`, {
+      method: 'POST',
+      body: JSON.stringify(msg),
+      headers: { 'Content-Type': 'application/json' }
+    });
+  } catch (e) { console.warn('publish failed', e); }
+}
+
+function subscribe(topic, onMsg) {
+  const source = new EventSource(`https://ntfy.sh/${topic}/sse?since=0`);
+  source.onmessage = e => {
+    try {
+      const data = JSON.parse(e.data);
+      if (data.message) {
+        const msg = typeof data.message === 'string' ? JSON.parse(data.message) : data.message;
+        onMsg(msg);
+      }
+    } catch {}
+  };
+  source.onerror = () => { /* ntfy reconnects */ };
+  return source;
+}
+
+async function connect(pairingCode) {
+  code = pairingCode;
+  setStatus('Connecting…');
+  reconnectAttempts = 0;
+
+  const topic = `rplay-${code}`;
+  const offerTopic = `${topic}-offer`;
+  const answerTopic = `${topic}-answer`;
+  const iceTopic = `${topic}-ice`;
+
+  es = subscribe(offerTopic, async (msg) => {
+    if ((msg.type === 'offer' || msg.t === 'offer') && (msg.from === 'phone' || !msg.from)) {
+      setStatus('Got offer — answering…', 'ok');
+      await handleOffer(msg.sdp || msg.offer, answerTopic, iceTopic);
+    }
+  });
+
+  // Also listen on main topic
+  subscribe(topic, async (msg) => {
+    if (msg.type === 'offer' || msg.t === 'offer') {
+      setStatus('Got offer — answering…', 'ok');
+      await handleOffer(msg.sdp || msg.offer, answerTopic, iceTopic);
+    }
+  });
+
+  await publish(topic, { type: 'hello', from: 'browser', id: browserId, browser: true });
+  setStatus('Waiting for phone…');
+
+  setTimeout(() => {
+    if (!pc || pc.connectionState !== 'connected') {
+      setStatus('No response. Check code and that the app is open.', 'err');
+    }
+  }, 20000);
+}
+
+async function handleOffer(sdp, answerTopic, iceTopic) {
+  if (!sdp) return;
+  const iceServers = [
+    { urls: 'stun:stun.l.google.com:19302' },
+    { urls: 'stun:stun1.l.google.com:19302' },
+    { urls: 'stun:stun2.l.google.com:19302' }
+  ];
+
+  pc = new RTCPeerConnection({ iceServers });
+
+  pc.ontrack = e => {
+    if (e.streams && e.streams[0]) {
+      video.srcObject = e.streams[0];
+      showStage();
+    }
+  };
+
+  pc.ondatachannel = e => {
+    inputDc = e.channel;
+    inputDc.onopen = () => console.log('input ready');
+    inputDc.onmessage = e => {
+      try {
+        const m = JSON.parse(e.data);
+        if (m.t === 'status' || m.type === 'status') {
+          $('deviceName').textContent = m.name || m.device || 'Phone';
+        }
+      } catch {}
+    };
+  };
+
+  pc.onicecandidate = e => {
+    if (e.candidate) {
+      publish(iceTopic, { type: 'ice', candidate: e.candidate, from: 'browser' });
+    }
+  };
+
+  pc.onconnectionstatechange = () => {
+    if (pc.connectionState === 'connected') setStatus('');
+    if (pc.connectionState === 'failed' || pc.connectionState === 'disconnected') {
+      setStatus('Connection lost — reconnecting…', 'warn');
+    }
+  };
+
+  await pc.setRemoteDescription({ type: 'offer', sdp });
+  const answer = await pc.createAnswer();
+  await pc.setLocalDescription(answer);
+
+  await publish(answerTopic, { type: 'answer', sdp: answer.sdp, from: 'browser' });
+  await publish(`rplay-${code}`, { type: 'answer', sdp: answer.sdp, from: 'browser' });
+
+  subscribe(iceTopic, msg => {
+    if ((msg.from === 'phone' || !msg.from) && msg.candidate && pc) {
+      pc.addIceCandidate(new RTCIceCandidate(msg.candidate)).catch(() => {});
+    }
+  });
+}
+
+function send(obj) {
+  if (inputDc && inputDc.readyState === 'open') {
+    inputDc.send(JSON.stringify(obj));
+  }
+}
+
+function norm(e) {
+  const r = video.getBoundingClientRect();
+  return {
+    x: Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)),
+    y: Math.max(0, Math.min(1, (e.clientY - r.top) / r.height))
+  };
+}
+
+// Multi-touch tracking: map pointerId → stable touch id (0, 1, 2...)
+const activePointers = new Map();
+let nextTouchId = 0;
+
+function getTouchId(pointerId) {
+  if (!activePointers.has(pointerId)) {
+    activePointers.set(pointerId, nextTouchId++ % 10); // recycle ids
+  }
+  return activePointers.get(pointerId);
+}
+
+function releasePointer(pointerId) {
+  activePointers.delete(pointerId);
+}
+
+video.addEventListener('pointerdown', e => {
+  e.preventDefault();
+  video.setPointerCapture?.(e.pointerId);
+  const id = getTouchId(e.pointerId);
+  const p = norm(e);
+  send({ t: 'touch', a: 'down', x: p.x, y: p.y, id });
+});
+
+video.addEventListener('pointermove', e => {
+  if (!activePointers.has(e.pointerId)) return;
+  const id = activePointers.get(e.pointerId);
+  const p = norm(e);
+  send({ t: 'touch', a: 'move', x: p.x, y: p.y, id });
+});
+
+video.addEventListener('pointerup', e => {
+  if (!activePointers.has(e.pointerId)) return;
+  const id = activePointers.get(e.pointerId);
+  const p = norm(e);
+  send({ t: 'touch', a: 'up', x: p.x, y: p.y, id });
+  releasePointer(e.pointerId);
+  video.releasePointerCapture?.(e.pointerId);
+});
+
+video.addEventListener('pointercancel', e => {
+  if (!activePointers.has(e.pointerId)) return;
+  const id = activePointers.get(e.pointerId);
+  const p = norm(e);
+  send({ t: 'touch', a: 'up', x: p.x, y: p.y, id });
+  releasePointer(e.pointerId);
+});
+
+// Prevent context menu / long-press on mobile
+video.addEventListener('contextmenu', e => e.preventDefault());
+
+document.addEventListener('keydown', e => {
+  if (!stage.classList.contains('active')) return;
+  if (e.key === 'Home' || e.code === 'BrowserHome') {
+    e.preventDefault();
+    send({ t: 'key', a: 'down', code: 'BrowserHome', key: 'Home' });
+  }
+  if ((e.key === 'Backspace' && e.altKey) || e.key === 'Escape') {
+    e.preventDefault();
+    send({ t: 'key', a: 'down', code: 'BrowserBack', key: 'Back' });
+  }
+});
+
+$('navBack').onclick = () => send({ t: 'key', a: 'down', code: 'BrowserBack', key: 'Back' });
+$('navHome').onclick = () => send({ t: 'key', a: 'down', code: 'BrowserHome', key: 'Home' });
+$('navRecents').onclick = () => send({ t: 'key', a: 'down', code: 'ContextMenu', key: 'Recents' });
+$('navKeyboard').onclick = () => video.focus();
+
+$('bAudio').onclick = e => { e.currentTarget.classList.toggle('on'); send({ t: 'audio', on: e.currentTarget.classList.contains('on') }); };
+$('bBlack').onclick = e => { e.currentTarget.classList.toggle('on'); send({ t: 'blackout', on: e.currentTarget.classList.contains('on') }); };
+$('bRot').onclick = () => video.style.transform = video.style.transform ? '' : 'rotate(90deg)';
+$('bFull').onclick = () => document.documentElement.requestFullscreen?.();
+$('bDisconnect').onclick = () => showPair();
+
+$('btnConnect').onclick = () => {
+  const c = boxes.map(b => b.value).join('');
+  if (c.length !== 6) return setStatus('Enter all 6 digits', 'err');
+  connect(c);
+};
+
+$('btnPaste').onclick = async () => {
+  try {
+    const text = await navigator.clipboard.readText();
+    const digits = text.replace(/\D/g, '').slice(0, 6);
+    digits.split('').forEach((d, i) => { if (boxes[i]) boxes[i].value = d; });
+    if (digits.length === 6) connect(digits);
+  } catch { setStatus('Clipboard access denied', 'err'); }
+};
+
+boxes.forEach((box, i) => {
+  box.addEventListener('input', () => {
+    if (box.value && i < boxes.length - 1) boxes[i + 1].focus();
+    if (boxes.every(b => b.value.length === 1)) $('btnConnect').click();
+  });
+  box.addEventListener('keydown', e => {
+    if (e.key === 'Backspace' && !box.value && i > 0) boxes[i - 1].focus();
+  });
+});
+
+lucide.createIcons();
+boxes[0].focus();
+</script>
+</body>
+</html>
